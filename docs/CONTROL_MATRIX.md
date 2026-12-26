@@ -4,12 +4,14 @@
 
 | 分类 | 控件 | 当前工厂 |
 |---|---|---|
-| 基础 | Frame / Label / Button / Entry / Text / Message | 已接入 |
-| 基础 | Checkbutton / Radiobutton / Listbox / Menubutton | 已接入 |
+| 基础 | Frame / Canvas / Label / Button / Entry / Text | 已接入 |
+| 基础 | Message / Checkbutton / Radiobutton / Listbox | 已接入 |
+| 基础 | Menubutton / OptionMenu | 已接入 |
 | 输入 | Spinbox / Scale / Scrollbar | 已接入 |
 | 容器 | LabelFrame / PanedWindow | 已接入 |
 | ttk | Frame / Label / Button / Entry | 已接入 |
-| ttk | Checkbutton / Radiobutton / Combobox / Spinbox | 已接入 |
+| ttk | Checkbutton / Radiobutton / Menubutton / Labelframe | 已接入 |
+| ttk | Panedwindow / Scrollbar / Combobox / Spinbox | 已接入 |
 | ttk | Notebook / Treeview / Progressbar / Scale | 已接入 |
 | ttk | Separator / Sizegrip | 已接入 |
 
