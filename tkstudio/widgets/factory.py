@@ -3,6 +3,7 @@ from tkinter import ttk
 
 FACTORIES = {
     "frame": lambda p: tk.Frame(p, width=180, height=90, bd=1, relief=tk.SOLID),
+    "canvas": lambda p: tk.Canvas(p, width=180, height=90, background="#eeeeee"),
     "label": lambda p: tk.Label(p, text="Label", padx=8, pady=4),
     "button": lambda p: tk.Button(p, text="Button"),
     "entry": lambda p: tk.Entry(p),
@@ -23,6 +24,10 @@ FACTORIES = {
     "ttk_entry": lambda p: ttk.Entry(p),
     "ttk_checkbutton": lambda p: ttk.Checkbutton(p, text="Checkbutton"),
     "ttk_radiobutton": lambda p: ttk.Radiobutton(p, text="Radiobutton"),
+    "ttk_menubutton": lambda p: ttk.Menubutton(p, text="Menu"),
+    "ttk_labelframe": lambda p: ttk.Labelframe(p, text="Labelframe", width=190, height=100),
+    "ttk_panedwindow": lambda p: ttk.Panedwindow(p, width=200, height=90),
+    "ttk_scrollbar": lambda p: ttk.Scrollbar(p, orient=tk.VERTICAL),
     "combobox": lambda p: ttk.Combobox(p, values=("Item 1", "Item 2", "Item 3")),
     "ttk_spinbox": lambda p: ttk.Spinbox(p, from_=0, to=100),
     "notebook": lambda p: ttk.Notebook(p, width=220, height=110),
@@ -34,6 +39,11 @@ FACTORIES = {
 }
 
 def create_widget(parent, kind):
+    if kind == "optionmenu":
+        variable = tk.StringVar(value="Option 1")
+        widget = tk.OptionMenu(parent, variable, "Option 1", "Option 2", "Option 3")
+        widget._studio_variable = variable
+        return widget
     if kind not in FACTORIES:
         raise ValueError(f"Unsupported widget: {kind}")
     widget = FACTORIES[kind](parent)
