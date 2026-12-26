@@ -2,58 +2,69 @@
 
 **用 Tk 写，设计 Tk。**
 
-TkStudio 是一个面向 Tkinter 的可视化界面设计器。目标是让开发者通过拖放和属性编辑来构建 Tkinter 界面，而不是手动编写布局代码。
+TkStudio 是面向 Tkinter 的可视化界面设计器。编辑器布局与交互参考 XAML Sub：左侧控件箱、中间设计画布、右侧属性检查器。
 
-## 运行 Demo
-
-需要 Python 3 和 Tkinter：
+## 运行
 
 ```bash
 python main.py
+# 或
+python -m tkstudio
 ```
 
-部分 Linux 发行版需要单独安装 Tkinter，例如 Arch Linux / Garuda Linux：
+Arch Linux / Garuda Linux：
 
 ```bash
 sudo pacman -S tk
 ```
 
-当前 Demo 提供三栏编辑器框架，可以添加真实的 Label、Button、Entry 和 Checkbutton，并在属性面板中修改控件文本。
+## 当前原型（0.2.0）
 
-## 界面布局
+- 左侧控件箱按类别列出 Tk / ttk 控件，支持搜索。
+- 按住控件并拖到中间画布中的白色设计实例即可创建控件。
+- 设计实例内部是真正的 Tkinter 控件，不是 Canvas 绘制的控件图片。
+- 右侧属性检查器读取当前控件真实支持的 `keys()`，按外观、布局、状态、行为和其他属性分组。
+- 顶部工具栏与底部状态栏。
+- 设计实例可通过右下角手柄调整尺寸。
 
-整体采用类似 XAML Sub 的三栏编辑器布局：
+## 控件范围
 
-- **左侧：控件箱** — 展示可用的 Tkinter 控件，支持添加到设计区域。
-- **中间：设计区域** — 展示正在编辑的控件。
-- **右侧：属性面板** — 查看和编辑当前选中控件的属性。
-- **顶部：工具栏** — 放置文件操作、撤销、重做、保存等常用命令。
-- **底部：状态栏** — 显示当前文件、设计区域尺寸等状态。
+| 类别 | 控件 |
+|---|---|
+| 基础 | Frame、Label、Button、Entry、Text、Message、Checkbutton、Radiobutton、Listbox、Menubutton |
+| 输入 | Spinbox、Scale、Scrollbar |
+| 容器 | LabelFrame、PanedWindow |
+| ttk | Frame、Label、Button、Entry、Checkbutton、Radiobutton、Combobox、Spinbox、Notebook、Treeview、Progressbar、Scale、Separator、Sizegrip |
 
-## 设计实例目标
+## 文件结构
 
-设计区域最终应当承载一个**真正创建的 Tkinter 窗口实例**，而不是通过 Canvas 绘制出来的仿真窗口。
+```text
+main.py
+tkstudio/
+  app.py
+  designer/canvas.py
+  properties/{panel,schema}.py
+  widgets/{catalog,factory}.py
+  platform/window_host.py
+docs/
+  ARCHITECTURE.md
+  CONTROL_MATRIX.md
+tests/
+  test_catalog.py
+```
 
-预期行为：
+## 关于窗口实例
 
-- 保留系统原生窗口装饰，包括标题栏、系统按钮和四周边框。
-- 可以通过标题栏移动窗口实例。
-- 可以通过右下角调整窗口实例的大小。
-- 实例中的控件使用真实 Tkinter 控件，布局和尺寸变化遵循 Tkinter 本身的行为。
-- 设计实例应嵌入 TkStudio 主窗口内部，而不是作为独立的顶层窗口漂浮在桌面上。
+当前画布中承载的是实际 Tkinter Frame 和真实控件树。**它还不是带系统标题栏、最小化/最大化/关闭按钮和原生边框的 Toplevel 窗口。** Tkinter 没有跨平台 API 能把完整装饰的顶层窗口嵌入 Canvas；Windows、X11、Wayland 都需要单独的原生窗口适配。项目不会用 Canvas 假画标题栏来声称完成了这项功能。
 
-当前 Demo 的中间区域只是实际 Tkinter 控件的承载区，**尚未实现原生顶层窗口嵌入**，也没有用自绘标题栏伪装成已实现。该部分需要单独进行平台实验。
+这是 0.2.0 的明确边界。真正的原生窗口实例嵌入是后续核心工作，而不是已完成能力。
 
-### 平台实现说明
+## 当前未实现
 
-Tkinter 本身没有提供将一个带完整系统装饰的顶层窗口嵌入另一个窗口的跨平台接口。实现这一设计需要平台原生窗口管理能力：
+- 完整原生装饰窗口嵌入与标题栏拖动。
+- 全量 Tk / ttk 属性编辑器（目前是动态读取选项并以通用编辑器呈现）。
+- 属性类型专用编辑器、事件编辑器。
+- 撤销 / 重做、项目文件解析、Python 代码生成与保存。
+- 完整的 pack / grid / place 布局管理器编辑。
 
-- Windows：需要研究 Win32 子窗口、窗口样式与父子窗口关系。
-- Linux X11：需要研究 X11 窗口重父化（reparenting）以及窗口管理器装饰的兼容性。
-- Wayland：窗口嵌入受到合成器和安全模型限制，不能假设存在通用方案。
-
-因此，设计实例的嵌入方式需要按平台分别实现，并在目标平台上验证。
-
-## 当前状态
-
-项目处于早期阶段。当前版本是编辑器界面原型，设计实例的原生窗口嵌入方案仍待验证。
+详细范围见 [架构说明](docs/ARCHITECTURE.md)、[控件与属性矩阵](docs/CONTROL_MATRIX.md) 和 [更新日志](CHANGELOG.md)。
